@@ -62,57 +62,142 @@ uv sync
 pip install -e .
 ```
 
-### 3. Run the Application
+### 3. Choose Your Interface
+
+This project supports two interfaces:
+
+#### Option A: Streamlit Interface (Recommended) ✨
+
+**Better for production use with:**
+- ✅ Background task processing
+- ✅ Task queue and monitoring
+- ✅ Separate processing and Q&A workflows
+- ✅ Better parameter configuration
+- ✅ Real-time progress tracking
+
+**Start Streamlit:**
+```bash
+# Method 1: Using the launcher script
+python run_streamlit.py
+
+# Method 2: Direct streamlit command
+streamlit run streamlit_app.py
+
+# Method 3: Using python -m
+python -m streamlit run streamlit_app.py
+```
+
+The Streamlit app will start on `http://localhost:8501`
+
+#### Option B: Gradio Interface (Legacy)
 
 ```bash
 python gradio_app.py
 ```
 
-The application will start on `http://localhost:7860`
+The Gradio app will start on `http://localhost:7860`
+
+---
+
+**Recommendation**: Use **Streamlit** for better task management and production deployment. Gradio is kept for backward compatibility.
 
 ## 📖 How to Use
 
-### Step 1: Configure API Settings
+### Using Streamlit Interface (Recommended)
 
-1. Open the application in your browser
+#### Step 1: Configure API Settings
+
+1. Start the Streamlit application
+2. Go to **System Settings** in the sidebar
+3. Enter your API configuration:
+   - **API Base URL** (optional, defaults to OpenAI)
+   - **API Key** (required)
+   - **Default Models** (can be customized)
+4. Click **Save Configuration** 💾
+
+#### Step 2: Process Documents
+
+1. Navigate to **Document Processing** page
+2. Configure advanced parameters:
+   - **TOC Check Pages**: Set to 0 for academic papers (skips TOC detection)
+   - **Max Pages per Node**: Control tree granularity
+   - **Max Tokens per Node**: Control node size
+   - Enable/disable **Node IDs**, **Summaries**, etc.
+3. Upload your PDF file
+4. Click **Start Processing** 🚀
+5. Processing runs in **background** - you can navigate away
+
+#### Step 3: Monitor Progress
+
+1. Go to **Task Management** page
+2. View all tasks with real-time status:
+   - 🟡 Pending
+   - 🔵 Running
+   - 🟢 Completed
+   - 🔴 Failed
+3. Click **View Details** to see:
+   - Live processing logs
+   - Configuration parameters
+   - Runtime statistics
+   - Output files
+
+#### Step 4: Ask Questions
+
+1. Navigate to **Q&A** page
+2. Select a processed document from the dropdown
+3. Enter your question in natural language
+4. Adjust **Temperature** (0 = precise, 1 = creative)
+5. Get detailed answers with page references
+
+---
+
+### Using Gradio Interface (Legacy)
+
+#### Step 1: Configure API Settings
+
+1. Open the Gradio app in your browser
 2. Navigate to the **API Settings** section
-3. Enter your OpenAI API Key (or compatible provider)
-4. (Optional) Set custom API Base URL
-5. Configure models:
-   - **Processing Model**: For PDF structure analysis (recommended: `gpt-4o`)
-   - **Tree Search Model**: For finding relevant sections (recommended: `gpt-4o-mini`)
-   - **Answer Model**: For generating final answers (recommended: `gpt-4o`)
-6. Click **Save Configuration** 💾
+3. Enter your API configuration
+4. Click **Save Configuration** 💾
 
-### Step 2: Process a PDF
+#### Step 2: Process a PDF
 
-**Option A: Upload New PDF**
 1. Go to the **Upload New PDF** tab
-2. Click to upload your PDF file
-3. (Optional) Enable **VL Mode** for visual understanding
-4. Click **Process PDF** and wait for completion
+2. Upload your PDF file
+3. Click **Process PDF** (blocking operation)
 
-**Option B: Load Previously Processed PDF**
-1. Go to the **Load Processed PDF** tab
-2. Select from the dropdown list
-3. Click **Load Selected PDF**
-
-### Step 3: Ask Questions
+#### Step 3: Ask Questions
 
 1. Navigate to the **Q&A Section**
-2. Enter your question in natural language
-3. Adjust **Temperature** for creativity (0 = precise, 1 = creative)
-4. Click **Ask Question** 🔍
-5. Review the answer with:
-   - Retrieved nodes
-   - Reasoning process
-   - Final answer with page references
+2. Enter your question
+3. Get answers with page references
 
-### Step 4: Monitor Progress
+---
 
-- View real-time processing logs
-- Track API calls and responses
-- Monitor system status
+### 📋 Quick Start Guide
+
+**For Academic Papers:**
+```bash
+# Start Streamlit
+streamlit run streamlit_app.py
+
+# In the app:
+# 1. System Settings → Configure API
+# 2. Document Processing:
+#    - TOC Check Pages: 0 (skip TOC)
+#    - Processing Model: qwen2.5:32b
+#    - Upload PDF
+# 3. Task Management → Monitor progress
+# 4. Q&A → Ask questions
+```
+
+**For Reports with TOC:**
+```bash
+# Keep TOC detection enabled
+# In Document Processing:
+# - TOC Check Pages: 20 (check first 20 pages)
+# - Enable summaries for better navigation
+```
 
 ## 🎮 Example Workflow
 
@@ -149,17 +234,22 @@ The application will start on `http://localhost:7860`
 
 ```
 PaperIndexReading/
-├── 📄 gradio_app.py          # Main Gradio interface
-├── 📄 run_pageindex.py      # PageIndex runner
+├── 📄 streamlit_app.py      # ✨ Main Streamlit interface (Recommended)
+├── 📄 run_streamlit.py      # Streamlit launcher script
+├── 📄 gradio_app.py          # Gradio interface (Legacy)
+├── 📄 run_pageindex.py      # Command-line PageIndex runner
 ├── 📁 pageindex/            # Core PageIndex library
 │   ├── 📄 __init__.py
 │   ├── 📄 page_index.py     # Main PageIndex logic
 │   ├── 📄 utils.py          # Utility functions
+│   ├── 📄 config.yaml       # Default configuration
 │   └── 📄 page_index_md.py  # Markdown processing
 ├── 📁 uploaded_pdfs/        # Uploaded PDF files
 ├── 📁 results/              # Processed document structures
+├── 📁 tasks/                # Task management records
 ├── 📁 pdf_images/           # Extracted page images (VL mode)
-└── 📄 README.md             # This file
+├── 📄 README.md             # This file
+└── 📄 README_zh.md          # 中文说明文件
 ```
 
 ## 🔧 Configuration Options
